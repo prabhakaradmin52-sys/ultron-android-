@@ -7,7 +7,7 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 
-/** Starts ULTRON at 08:00 India time each day, and re-arms that alarm after the phone restarts. */
+/** Starts FRIDAY at 08:00 India time each day, and re-arms that alarm after the phone restarts. */
 public class WakeReceiver extends BroadcastReceiver {
     public static final String ACTION_MORNING = "com.ultron.alerts.MORNING";
 
@@ -25,7 +25,7 @@ public class WakeReceiver extends BroadcastReceiver {
             Notification n = new Notification.Builder(c, UltronService.CH_ALERT)
                     .setSmallIcon(R.drawable.ic_stat)
                     .setContentTitle("Good morning, sir")
-                    .setContentText("Tap to start ULTRON for today.")
+                    .setContentText("Tap to start FRIDAY for today.")
                     .setContentIntent(pi)
                     .setAutoCancel(true)
                     .build();

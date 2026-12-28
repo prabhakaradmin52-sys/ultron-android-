@@ -77,8 +77,8 @@ public class UltronService extends Service {
         NotificationChannel a = new NotificationChannel(CH_ALERT, "Ticket alerts", NotificationManager.IMPORTANCE_HIGH);
         a.setDescription("New tickets, tickets taken, SLA warnings");
         nm.createNotificationChannel(a);
-        NotificationChannel r = new NotificationChannel(CH_RUN, "ULTRON running", NotificationManager.IMPORTANCE_LOW);
-        r.setDescription("Shows while ULTRON is watching your tickets");
+        NotificationChannel r = new NotificationChannel(CH_RUN, "FRIDAY running", NotificationManager.IMPORTANCE_LOW);
+        r.setDescription("Shows while FRIDAY is watching your tickets");
         nm.createNotificationChannel(r);
     }
 
@@ -87,7 +87,7 @@ public class UltronService extends Service {
         PendingIntent stop = PendingIntent.getService(this, 1, new Intent(this, UltronService.class).setAction(ACTION_STOP), PendingIntent.FLAG_IMMUTABLE);
         return new Notification.Builder(this, CH_RUN)
                 .setSmallIcon(R.drawable.ic_stat)
-                .setContentTitle("ULTRON is watching your tickets")
+                .setContentTitle("FRIDAY is watching your tickets")
                 .setContentText(text)
                 .setContentIntent(open)
                 .setOngoing(true)
@@ -133,7 +133,7 @@ public class UltronService extends Service {
         super.onDestroy();
     }
 
-    /** Alarm for the next 08:00 India time, so ULTRON starts itself each morning. */
+    /** Alarm for the next 08:00 India time, so FRIDAY starts itself each morning. */
     public static void scheduleNextStart(Context c) {
         AlarmManager am = c.getSystemService(AlarmManager.class);
         PendingIntent pi = PendingIntent.getBroadcast(c, 7, new Intent(c, WakeReceiver.class).setAction(WakeReceiver.ACTION_MORNING),
@@ -163,7 +163,7 @@ public class UltronService extends Service {
                 updateRunning("Problem at " + hhmm() + ": " + e.getMessage());
                 if (e.auth && !store.getBool("auth_warned", false)) {
                     store.putBool("auth_warned", true);
-                    alert("ULTRON can't sign in to ServiceDesk Plus", "Open ULTRON and connect again.", null);
+                    alert("FRIDAY can't sign in to ServiceDesk Plus", "Open FRIDAY and connect again.", null);
                 }
             } catch (Exception e) {
                 store.log("⚠ Check failed: " + e.getClass().getSimpleName() + " " + (e.getMessage() == null ? "" : e.getMessage()));
@@ -329,7 +329,39 @@ public class UltronService extends Service {
     private void say(String en, String te) {
         if (!ttsReady) { synchronized (pendingSpeech) { pendingSpeech.add(new String[]{en, te}); } return; }
         boolean useTe = store.telugu() && te != null && !te.isEmpty() && tts.isLanguageAvailable(new Locale("te", "IN")) >= TextToSpeech.LANG_AVAILABLE;
-        tts.setLanguage(useTe ? new Locale("te", "IN") : Locale.UK);
+        useVoice(tts, useTe ? new Locale("te", "IN") : Locale.UK);
         tts.speak(useTe ? te : en, TextToSpeech.QUEUE_ADD, null, "u" + System.nanoTime());
+    }
+
+    /** FRIDAY speaks with a female voice when the phone has one for that language; otherwise the default voice, pitched up a little. */
+    public static void useVoice(TextToSpeech t, Locale want) {
+        android.speech.tts.Voice v = femaleVoice(t, want);
+        if (v != null && t.setVoice(v) == TextToSpeech.SUCCESS) { t.setPitch(1.0f); return; }
+        t.setLanguage(want);
+        t.setPitch(1.25f);
+    }
+
+    private static android.speech.tts.Voice femaleVoice(TextToSpeech t, Locale want) {
+        try {
+            Set<android.speech.tts.Voice> vs = t.getVoices();
+            if (vs == null) return null;
+            android.speech.tts.Voice best = null;
+            int bestScore = -1;
+            for (android.speech.tts.Voice v : vs) {
+                Locale l = v.getLocale();
+                if (l == null || !want.getLanguage().equals(l.getLanguage())) continue;
+                Set<String> f = v.getFeatures();
+                if (f != null && f.contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED)) continue;
+                String n = v.getName().toLowerCase(Locale.US);
+                // Google voices: en-gb-x-gba / gbc / gbg and en-us-x-sfg / tpc / iob / iog are female; Samsung uses "SMTf"
+                boolean female = n.contains("female") || n.matches(".*-x-(gba|gbc|gbg|sfg|tpc|iob|iog|tea|tec)(-.*)?") || n.matches(".*smtf\\d.*");
+                if (!female) continue;
+                int score = (want.getCountry().equals(l.getCountry()) ? 2 : 0) + (v.isNetworkConnectionRequired() ? 0 : 1);
+                if (score > bestScore) { best = v; bestScore = score; }
+            }
+            return best;
+        } catch (Exception e) {
+            return null;
+        }
     }
 }

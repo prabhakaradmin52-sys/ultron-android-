@@ -52,7 +52,7 @@ public class MainActivity extends Activity {
         root.setPadding(pad, dp(28), pad, pad);
         scroll.addView(root);
 
-        TextView title = text("ULTRON", 34, CY);
+        TextView title = text("FRIDAY", 34, CY);
         title.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
         title.setLetterSpacing(0.3f);
         root.addView(title);
@@ -123,7 +123,7 @@ public class MainActivity extends Activity {
         connectBox.setVisibility(conn ? View.GONE : View.VISIBLE);
         connectedBox.setVisibility(conn ? View.VISIBLE : View.GONE);
         startBtn.setEnabled(conn);
-        startBtn.setText(on ? "Stop ULTRON" : "Start ULTRON");
+        startBtn.setText(on ? "Stop FRIDAY" : "Start FRIDAY");
         langBtn.setText(store.telugu() ? "Voice: Telugu (tap for English)" : "Voice: English (tap for Telugu)");
         PowerManager pm = getSystemService(PowerManager.class);
         boolean free = pm.isIgnoringBatteryOptimizations(getPackageName());
@@ -158,7 +158,7 @@ public class MainActivity extends Activity {
             try {
                 Sdp.connect(store, id, secret, code);
                 Sdp.list(store, Sdp.Q_MINE); // proves the token can read requests
-                msg = "Connected ✓ Now tap Start ULTRON.";
+                msg = "Connected ✓ Now tap Start FRIDAY.";
                 store.log("Connected to ServiceDesk Plus.");
             } catch (Exception e) {
                 msg = "Could not connect: " + e.getMessage();
@@ -174,8 +174,8 @@ public class MainActivity extends Activity {
         testTts = new TextToSpeech(this, s -> {
             if (s != TextToSpeech.SUCCESS) return;
             Locale l = te && testTts.isLanguageAvailable(new Locale("te", "IN")) >= TextToSpeech.LANG_AVAILABLE ? new Locale("te", "IN") : Locale.UK;
-            testTts.setLanguage(l);
-            testTts.speak(l.getLanguage().equals("te") ? "నమస్కారం సార్. నేను అల్ట్రాన్. మీ టికెట్లను గమనిస్తున్నాను." : "Good day, sir. ULTRON here. I will keep an eye on your tickets.",
+            UltronService.useVoice(testTts, l);
+            testTts.speak(l.getLanguage().equals("te") ? "నమస్కారం సార్. నేను ఫ్రైడే. మీ టికెట్లను గమనిస్తున్నాను." : "Good day, sir. FRIDAY here. I will keep an eye on your tickets.",
                     TextToSpeech.QUEUE_FLUSH, null, "test");
         });
     }

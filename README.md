@@ -1,4 +1,4 @@
-# ULTRON for Android
+# FRIDAY for Android
 
 A small Android app that watches ServiceDesk Plus Cloud (portal `itdesk`) and speaks ticket alerts, even with the screen off.
 
@@ -8,23 +8,23 @@ A small Android app that watches ServiceDesk Plus Cloud (portal `itdesk`) and sp
 - SLA warnings 2 hours and 30 minutes before the due time (On Hold skipped)
 - A phone notification for each alert; tap it to open the ticket in ServiceDesk Plus
 - Checks every 60 seconds from 8 AM to 4 PM India time, then goes quiet; starts itself at 8 AM
-- English (British voice) or Telugu
+- Female voice: English (British) or Telugu
 
 It only **reads** tickets (scope `SDPOnDemand.requests.READ`). The Zoho keys stay in the app's private storage on the phone.
 
 ## Build
 
-Every push to `main` builds the APK on GitHub Actions. Open the **Actions** tab → latest run → download **ULTRON-apk** (a zip holding `app-debug.apk`).
+Every push to `main` builds the APK on GitHub Actions. Open the **Actions** tab → latest run → download **FRIDAY-apk** (a zip holding `app-debug.apk`).
 
 ## Connect to ServiceDesk Plus (once)
 
 1. Open https://api-console.zoho.com and sign in with your work account.
 2. **Add Client → Self Client → Create.** Copy the **Client ID** and **Client Secret**.
 3. On the **Generate Code** tab, enter the scope `SDPOnDemand.requests.READ`, pick 10 minutes, any description, and press **Create**. Copy the code.
-4. In the ULTRON app, paste the three values and tap **Connect** within those 10 minutes.
+4. In the FRIDAY app, paste the three values and tap **Connect** within those 10 minutes.
 
 ## Phone settings
 
 - Allow notifications when asked.
-- Tap **Allow running with screen off** (battery optimisation off for ULTRON).
-- Some phones (Xiaomi, Oppo, Vivo, Samsung) have extra "auto-start" or "sleeping apps" lists; allow ULTRON there too.
+- Tap **Allow running with screen off** (battery optimisation off for FRIDAY).
+- Some phones (Xiaomi, Oppo, Vivo, Samsung) have extra "auto-start" or "sleeping apps" lists; allow FRIDAY there too.

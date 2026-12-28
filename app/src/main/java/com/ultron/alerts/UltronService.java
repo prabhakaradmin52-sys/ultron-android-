@@ -30,7 +30,7 @@ import java.util.Set;
 /**
  * Runs in the foreground (with a small permanent notification) and checks ServiceDesk Plus every minute,
  * even with the screen off. Speaks and notifies: new tickets in the 3 teams, tickets assigned to me,
- * tickets someone takes from the queue, and SLA warnings. Stops itself at 16:00 India time.
+ * tickets someone takes from the queue, and SLA warnings. Stops itself at 18:00 India time.
  */
 public class UltronService extends Service {
     public static final String CH_ALERT = "alerts", CH_RUN = "running";
@@ -115,10 +115,10 @@ public class UltronService extends Service {
             store.putBool("want_run", true);
             PowerManager pm = getSystemService(PowerManager.class);
             wake = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "ultron:watch");
-            wake.acquire(10 * 60 * 60 * 1000L);
+            wake.acquire(11 * 60 * 60 * 1000L);
             worker = new Thread(this::loop, "ultron-watch");
             worker.start();
-            store.log("Started. Checking every minute until 4 PM India time.");
+            store.log("Started. Checking every minute until 6 PM India time.");
         }
         scheduleNextStart(this);
         return START_STICKY;
@@ -145,11 +145,11 @@ public class UltronService extends Service {
         while (alive) {
             if (!Store.workHours()) {
                 if (seenMine != null) {
-                    store.log("It's 4 PM India time. Going quiet until 8 AM.");
-                    say("It is four o'clock, sir. I will go quiet now. Back at eight tomorrow morning.", "సార్, నాలుగు అయ్యింది. రేపు ఉదయం ఎనిమిదికి మళ్ళీ వస్తాను.");
+                    store.log("It's 6 PM India time. Going quiet until 8 AM.");
+                    say("It is six o'clock, sir. I will go quiet now. Back at eight tomorrow morning.", "సార్, ఆరు అయ్యింది. రేపు ఉదయం ఎనిమిదికి మళ్ళీ వస్తాను.");
                     try { Thread.sleep(8000); } catch (InterruptedException e) { /* stopping */ }
                 } else {
-                    store.log("Outside 8 AM – 4 PM India time. I'll start by myself at 8 AM.");
+                    store.log("Outside 8 AM – 6 PM India time. I'll start by myself at 8 AM.");
                 }
                 alive = false;
                 stopSelf();
@@ -157,7 +157,7 @@ public class UltronService extends Service {
             }
             try {
                 check();
-                updateRunning("Last check " + hhmm() + " · next in 1 min · stops 4 PM IST");
+                updateRunning("Last check " + hhmm() + " · next in 1 min · stops 6 PM IST");
             } catch (Sdp.SdpException e) {
                 store.log("⚠ " + e.getMessage());
                 updateRunning("Problem at " + hhmm() + ": " + e.getMessage());

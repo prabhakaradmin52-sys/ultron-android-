@@ -19,8 +19,8 @@ public final class Store {
     public static final String SDP_BASE = "https://sdpondemand.manageengine.com/app/itdesk";
     public static final String ACCOUNTS = "https://accounts.zoho.com";
     public static final TimeZone IST = TimeZone.getTimeZone("Asia/Kolkata");
-    /** Spoken alerts stop at 16:00 India time; the service starts again at 08:00. */
-    public static final int END_MIN = 16 * 60, START_MIN = 8 * 60;
+    /** Spoken alerts stop at 18:00 India time; the service starts again at 08:00. */
+    public static final int END_MIN = 18 * 60, START_MIN = 8 * 60;
 
     private final SharedPreferences p;
 

@@ -7,7 +7,7 @@ A small Android app that watches ServiceDesk Plus Cloud (portal `itdesk`) and sp
 - "Ticket … has been taken by …" when someone picks a ticket from the unassigned queue
 - SLA warnings 2 hours and 30 minutes before the due time (On Hold skipped)
 - A phone notification for each alert; tap it to open the ticket in ServiceDesk Plus
-- Checks every 60 seconds from 8 AM to 4 PM India time, then goes quiet; starts itself at 8 AM
+- Checks every 60 seconds from 8 AM to 6 PM India time, then goes quiet; starts itself at 8 AM
 - Female voice: English (British) or Telugu
 
 It only **reads** tickets (scope `SDPOnDemand.requests.READ`). The Zoho keys stay in the app's private storage on the phone.

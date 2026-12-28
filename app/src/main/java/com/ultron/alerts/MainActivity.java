@@ -56,7 +56,7 @@ public class MainActivity extends Activity {
         title.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
         title.setLetterSpacing(0.3f);
         root.addView(title);
-        root.addView(text("Ticket alerts for IT Hardware, Applications and Network · speaks until 4 PM India time", 13, Color.rgb(120, 160, 190)));
+        root.addView(text("Ticket alerts for IT Hardware, Applications and Network · speaks until 6 PM India time", 13, Color.rgb(120, 160, 190)));
 
         status = text("", 15, TXT);
         status.setPadding(0, dp(14), 0, dp(6));

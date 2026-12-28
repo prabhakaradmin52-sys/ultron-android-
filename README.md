@@ -14,7 +14,7 @@ It only **reads** tickets (scope `SDPOnDemand.requests.READ`). The Zoho keys sta
 
 ## Build
 
-Every push to `main` builds the APK on GitHub Actions. Open the **Actions** tab → latest run → download **FRIDAY-apk** (a zip holding `app-debug.apk`).
+Every push to `main` builds the APK on GitHub Actions and publishes it under **Releases** as `FRIDAY.apk`. Easiest from a phone: open https://github.com/prabhakaradmin52-sys/ultron-android-/releases/latest and tap **FRIDAY.apk**.
 
 ## Connect to ServiceDesk Plus (once)
 

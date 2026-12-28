@@ -102,6 +102,7 @@ public class UltronService extends Service {
     @Override public int onStartCommand(Intent intent, int flags, int startId) {
         if (intent != null && ACTION_STOP.equals(intent.getAction())) {
             store.putBool("want_run", false);
+            cancelWatchdog(this);
             store.log("Stopped.");
             stopSelf();
             return START_NOT_STICKY;
@@ -121,7 +122,36 @@ public class UltronService extends Service {
             store.log("Started. Checking every minute until 6 PM India time.");
         }
         scheduleNextStart(this);
+        scheduleWatchdog(this, WATCHDOG_MS);
         return START_STICKY;
+    }
+
+    /** Swiped away from recent apps: keep going, and if Android ends the process anyway, come back in a few seconds. */
+    @Override public void onTaskRemoved(Intent rootIntent) {
+        if (store.getBool("want_run", false) && Store.workHours()) {
+            store.log("App closed — I keep watching in the background.");
+            scheduleWatchdog(this, 3_000L);
+        }
+        super.onTaskRemoved(rootIntent);
+    }
+
+    private static final long WATCHDOG_MS = 5 * 60_000L;
+
+    /**
+     * Safety net: an alarm that fires only if FRIDAY stops checking (each check pushes it 5 minutes further on).
+     * If it fires while FRIDAY should be running, WakeReceiver starts her again.
+     */
+    public static void scheduleWatchdog(Context c, long inMs) {
+        c.getSystemService(AlarmManager.class).setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, System.currentTimeMillis() + inMs, watchdogIntent(c));
+    }
+
+    public static void cancelWatchdog(Context c) {
+        c.getSystemService(AlarmManager.class).cancel(watchdogIntent(c));
+    }
+
+    private static PendingIntent watchdogIntent(Context c) {
+        return PendingIntent.getBroadcast(c, 8, new Intent(c, WakeReceiver.class).setAction(WakeReceiver.ACTION_WATCHDOG),
+                PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
     }
 
     @Override public void onDestroy() {
@@ -155,6 +185,7 @@ public class UltronService extends Service {
                 stopSelf();
                 return;
             }
+            scheduleWatchdog(this, WATCHDOG_MS);
             try {
                 check();
                 updateRunning("Last check " + hhmm() + " · next in 1 min · stops 6 PM IST");

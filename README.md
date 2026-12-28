@@ -28,3 +28,4 @@ Every push to `main` builds the APK on GitHub Actions. Open the **Actions** tab 
 - Allow notifications when asked.
 - Tap **Allow running with screen off** (battery optimisation off for FRIDAY).
 - Some phones (Xiaomi, Oppo, Vivo, Samsung) have extra "auto-start" or "sleeping apps" lists; allow FRIDAY there too.
+- Closing the app (back button or swiping it away) does not stop FRIDAY; a watchdog alarm restarts her if the phone ends her. Only the **Stop** button (or Force stop in Settings) stops her.

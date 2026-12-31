@@ -1,4 +1,4 @@
-name: Build FRIDAY APK
+name: Build ULTRON APK
 
 on:
   push:
@@ -9,7 +9,7 @@ jobs:
   apk:
     runs-on: ubuntu-latest
     permissions:
-      contents: write   # lets the build publish FRIDAY.apk as a release in this repo
+      contents: write   # lets the build publish ULTRON.apk as a release in this repo
     steps:
       - uses: actions/checkout@v4
 
@@ -42,17 +42,17 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: FRIDAY-apk
+          name: ULTRON-apk
           path: app/build/outputs/apk/debug/app-debug.apk
 
-      # also publish a plain FRIDAY.apk (no zip) under Releases, easy to download from a phone
+      # also publish a plain ULTRON.apk (no zip) under Releases, easy to download from a phone
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp app/build/outputs/apk/debug/app-debug.apk FRIDAY.apk
-          gh release create "build-${{ github.run_number }}" FRIDAY.apk \
+          cp app/build/outputs/apk/debug/app-debug.apk ULTRON.apk
+          gh release create "build-${{ github.run_number }}" ULTRON.apk \
             --repo "$GITHUB_REPOSITORY" \
-            --title "FRIDAY build ${{ github.run_number }}" \
-            --notes "Open this page on your phone and tap FRIDAY.apk to install." \
+            --title "ULTRON build ${{ github.run_number }}" \
+            --notes "Open this page on your phone and tap ULTRON.apk to install." \
             --latest

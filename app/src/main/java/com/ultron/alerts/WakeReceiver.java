@@ -8,8 +8,8 @@ import android.content.Context;
 import android.content.Intent;
 
 /**
- * Starts FRIDAY at 08:00 India time each day, re-arms that alarm after the phone restarts,
- * and brings FRIDAY back if Android closed her while she should be watching (watchdog).
+ * Starts ULTRON at 08:00 India time each day, re-arms that alarm after the phone restarts,
+ * and brings ULTRON back if Android closed him while he should be watching (watchdog).
  */
 public class WakeReceiver extends BroadcastReceiver {
     public static final String ACTION_MORNING = "com.ultron.alerts.MORNING";
@@ -22,7 +22,7 @@ public class WakeReceiver extends BroadcastReceiver {
         if (!s.connected() || !Store.workHours()) return;
         if (watchdog) {
             if (!s.getBool("want_run", false) || UltronService.running) return; // stopped on purpose, or still fine
-            s.log("FRIDAY was closed by the phone — starting again.");
+            s.log("ULTRON was closed by the phone — starting again.");
         } else if (!s.getBool("auto_start", true)) {
             return; // morning start switched off by the user
         }
@@ -34,8 +34,8 @@ public class WakeReceiver extends BroadcastReceiver {
             PendingIntent pi = PendingIntent.getActivity(c, 3, new Intent(c, MainActivity.class).putExtra("start", true), PendingIntent.FLAG_IMMUTABLE);
             Notification n = new Notification.Builder(c, UltronService.CH_ALERT)
                     .setSmallIcon(R.drawable.ic_stat)
-                    .setContentTitle(watchdog ? "FRIDAY stopped" : "Good morning, sir")
-                    .setContentText(watchdog ? "Tap to start FRIDAY again. Tip: allow running with screen off." : "Tap to start FRIDAY for today.")
+                    .setContentTitle(watchdog ? "ULTRON stopped" : "Good morning, sir")
+                    .setContentText(watchdog ? "Tap to start ULTRON again. Tip: allow running with screen off." : "Tap to start ULTRON for today.")
                     .setContentIntent(pi)
                     .setAutoCancel(true)
                     .build();

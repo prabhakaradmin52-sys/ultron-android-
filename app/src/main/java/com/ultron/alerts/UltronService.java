@@ -176,7 +176,8 @@ public class UltronService extends Service {
             if (!Store.workHours()) {
                 if (seenMine != null) {
                     store.log("It's 6 PM India time. Going quiet until 8 AM.");
-                    say("It is six o'clock, sir. I will go quiet now. Back at eight tomorrow morning.", "సార్, ఆరు అయ్యింది. రేపు ఉదయం ఎనిమిదికి మళ్ళీ వస్తాను.");
+                    String[] bye = goodbye();
+                    say(bye[0], bye[1]);
                     try { Thread.sleep(8000); } catch (InterruptedException e) { /* stopping */ }
                 } else {
                     store.log("Outside 8 AM – 6 PM India time. I'll start by myself at 8 AM.");
@@ -186,6 +187,7 @@ public class UltronService extends Service {
                 return;
             }
             scheduleWatchdog(this, WATCHDOG_MS);
+            greetOnce();
             try {
                 check();
                 updateRunning("Last check " + hhmm() + " · next in 1 min · stops 6 PM IST");
@@ -202,6 +204,53 @@ public class UltronService extends Service {
             }
             try { Thread.sleep(EVERY_MS); } catch (InterruptedException e) { return; }
         }
+    }
+
+    /** Once a day, the first time ULTRON runs in work hours: good morning (or afternoon) plus any festival, holiday or weekday line. */
+    private void greetOnce() {
+        java.util.Calendar c = java.util.Calendar.getInstance(Store.IST);
+        String day = c.get(java.util.Calendar.YEAR) + "-" + c.get(java.util.Calendar.DAY_OF_YEAR);
+        if (day.equals(store.get("greeted_day"))) return;
+        store.put("greeted_day", day);
+        int h = c.get(java.util.Calendar.HOUR_OF_DAY);
+        String en = h < 12 ? "Good morning, sir." : h < 17 ? "Good afternoon, sir." : "Good evening, sir.";
+        String te = h < 12 ? "శుభోదయం సార్." : h < 17 ? "నమస్కారం సార్." : "శుభ సాయంత్రం సార్.";
+        String[] oc = occasion(c);
+        if (oc != null) { en += " " + oc[0]; te += " " + oc[1]; }
+        en += " ULTRON is online and watching your tickets.";
+        te += " అల్ట్రాన్ సిద్ధంగా ఉంది, మీ టికెట్లను గమనిస్తున్నాను.";
+        store.log("👋 " + en);
+        say(en, te);
+        if (oc != null) alert(oc[0], "ULTRON wishes you a great day.", null);
+    }
+
+    /** Festivals and national holidays on fixed dates (India time), otherwise a Monday or Friday line; null on an ordinary day. */
+    static String[] occasion(java.util.Calendar c) {
+        int m = c.get(java.util.Calendar.MONTH) + 1, d = c.get(java.util.Calendar.DAY_OF_MONTH), y = c.get(java.util.Calendar.YEAR);
+        int wd = c.get(java.util.Calendar.DAY_OF_WEEK);
+        if (m == 1 && d == 1) return new String[]{"Happy New Year, sir! Wishing you a wonderful " + y + ".", "నూతన సంవత్సర శుభాకాంక్షలు సార్! " + y + " మీకు అద్భుతంగా ఉండాలి."};
+        if (m == 12 && d == 31) return new String[]{"It is New Year's Eve, sir, the last day of " + y + ". Let us finish the year strong.", "ఈ రోజు " + y + " చివరి రోజు సార్. సంవత్సరాన్ని బాగా ముగిద్దాం."};
+        if (m == 1 && (d == 14 || d == 15)) return new String[]{"Happy Sankranti, sir!", "సంక్రాంతి శుభాకాంక్షలు సార్!"};
+        if (m == 1 && d == 26) return new String[]{"Happy Republic Day, sir!", "గణతంత్ర దినోత్సవ శుభాకాంక్షలు సార్!"};
+        if (m == 5 && d == 1) return new String[]{"Happy Labour Day, sir. Thank you for all the hard work.", "కార్మిక దినోత్సవ శుభాకాంక్షలు సార్."};
+        if (m == 8 && d == 15) return new String[]{"Happy Independence Day, sir!", "స్వాతంత్ర్య దినోత్సవ శుభాకాంక్షలు సార్!"};
+        if (m == 10 && d == 2) return new String[]{"Happy Gandhi Jayanti, sir.", "గాంధీ జయంతి శుభాకాంక్షలు సార్."};
+        if (m == 12 && d == 24) return new String[]{"It is Christmas Eve, sir.", "ఈ రోజు క్రిస్మస్ ఈవ్ సార్."};
+        if (m == 12 && d == 25) return new String[]{"Merry Christmas, sir!", "క్రిస్మస్ శుభాకాంక్షలు సార్!"};
+        if (wd == java.util.Calendar.MONDAY) return new String[]{"A fresh week begins.", "కొత్త వారం మొదలైంది."};
+        if (wd == java.util.Calendar.FRIDAY) return new String[]{"It is Friday, sir, the weekend is almost here.", "ఈ రోజు శుక్రవారం సార్, వారాంతం దగ్గర్లోనే ఉంది."};
+        return null;
+    }
+
+    /** The 6 PM goodbye, with a weekend or New Year touch. */
+    private static String[] goodbye() {
+        java.util.Calendar c = java.util.Calendar.getInstance(Store.IST);
+        int m = c.get(java.util.Calendar.MONTH) + 1, d = c.get(java.util.Calendar.DAY_OF_MONTH), wd = c.get(java.util.Calendar.DAY_OF_WEEK);
+        String en = "It is six o'clock, sir. I will go quiet now. ", te = "సార్, ఆరు అయ్యింది. ఇక నేను నిశ్శబ్దంగా ఉంటాను. ";
+        if (m == 12 && d == 31) { en += "Happy New Year in advance, enjoy the celebrations!"; te += "ముందుగానే నూతన సంవత్సర శుభాకాంక్షలు!"; }
+        else if (wd == java.util.Calendar.FRIDAY) { en += "Have a lovely weekend."; te += "వారాంతం బాగా గడపండి."; }
+        else { en += "Have a good evening. Back at eight tomorrow morning."; te += "శుభ సాయంత్రం. రేపు ఉదయం ఎనిమిదికి మళ్ళీ వస్తాను."; }
+        return new String[]{en, te};
     }
 
     private static String hhmm() {

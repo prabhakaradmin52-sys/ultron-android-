@@ -9,6 +9,7 @@ A small Android app that watches ServiceDesk Plus Cloud (portal `itdesk`) and sp
 - A phone notification for each alert; tap it to open the ticket in ServiceDesk Plus
 - Checks every 60 seconds from 8 AM to 6 PM India time, then goes quiet; starts itself at 8 AM
 - Male voice: English (British) or Telugu
+- Wishes you each morning: good morning, festivals and holidays (New Year, Sankranti, Republic Day, Independence Day, Christmas…), Monday and Friday lines, and a 6 PM goodbye
 
 It only **reads** tickets (scope `SDPOnDemand.requests.READ`). The Zoho keys stay in the app's private storage on the phone.
 
